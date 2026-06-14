@@ -44,4 +44,7 @@ public class Torneo {
 
     public List<Squadra> getSquadre() { return squadre; }
     public void setSquadre(List<Squadra> squadre) { this.squadre = squadre; }
+    
+    public java.util.List<Partita> getPartite() { return partite; }
+    public void setPartite(java.util.List<Partita> partite) { this.partite = partite; }
 }

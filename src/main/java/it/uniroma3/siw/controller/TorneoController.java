@@ -22,11 +22,14 @@ public class TorneoController {
         return "torneo"; // Apunta a tu archivo templates/torneo.html
     }
 
-    // 2. Mostrar los detalles de un torneo específico (y su lista de partidos)
     @GetMapping("/torneo/{id}")
     public String showTorneo(@PathVariable("id") Long id, Model model) {
         Torneo torneo = torneoRepository.findById(id).get();
         model.addAttribute("torneo", torneo);
-        return "dettagliTorneo"; // Apunta a tu archivo templates/dettagliTorneo.html
+        
+        // ESTA ES LA LÍNEA MÁGICA QUE TE FALTABA
+        model.addAttribute("partite", torneo.getPartite()); 
+        
+        return "torneo"; 
     }
 }
