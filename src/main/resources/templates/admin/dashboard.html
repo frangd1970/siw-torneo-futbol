@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Control - Admin</title>
+    <style>
+        body { font-family: sans-serif; padding: 50px; background: #f4f7f6; color: #1e293b; }
+        .menu-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px;}
+        .btn-action { display: inline-block; padding: 10px 20px; background: #10b981; color: white; text-decoration: none; border-radius: 5px; margin-right: 10px; }
+        .btn-delete { background: #ef4444; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; }
+		.btn-edit { background: #eab308; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.9rem; margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <div class="menu-card">
+        <h1>🛠 Panel de Administración</h1>
+        <p>Desde aquí puedes gestionar los equipos y jugadores del torneo.</p>
+        <hr>
+        <div style="margin-top: 20px;">
+			
+			<a href="/admin/torneo/add" class="btn-action" style="background: #f97316;">🏆 + Añadir Torneo</a>
+			
+            <a href="/admin/squadra/add" class="btn-action">+ Añadir Equipo</a>
+            <a href="/admin/giocatore/add" class="btn-action" style="background: #3b82f6;">+ Añadir Jugador</a>
+			<a href="/admin/arbitro/add" class="btn-action" style="background: #8b5cf6;">+ Añadir Árbitro</a>
+			<a href="/admin/partita/add" class="btn-action" style="background: #0f172a;">+ Programar Partido</a>
+			
+        </div>
+        <br>
+        <a href="/" style="color: #64748b; text-decoration: none;">&larr; Volver a la portada pública</a>
+    </div>
+
+	<div class="menu-card">
+		<div class="menu-card">
+		        <h2>Gestión de Torneos</h2>
+		        <table>
+		            <thead>
+		                <tr>
+		                    <th>Nombre</th>
+		                    <th>Año</th>
+		                    <th>Descripción</th>
+		                    <th>Acciones</th>
+		                </tr>
+		            </thead>
+		            <tbody>
+		                <tr th:if="${#lists.isEmpty(tornei)}">
+		                    <td colspan="4" style="text-align: center; color: #64748b;">No hay torneos registrados.</td>
+		                </tr>
+		                <tr th:each="t : ${tornei}">
+		                    <td th:text="${t.nome}">Nombre</td>
+		                    <td th:text="${t.anno}">2026</td>
+		                    <td th:text="${t.descrizione}">Descripción</td>
+		                    <td>
+		                        <a th:href="@{'/admin/torneo/delete/' + ${t.id}}" class="btn-delete" onclick="return confirm('¿Seguro que quieres borrar este torneo?');">Borrar</a>
+		                    </td>
+		                </tr>
+		            </tbody>
+		        </table>
+		    </div>
+			
+	        <h2>Gestión de Equipos</h2>
+	        <table>
+	            <thead>
+	                <tr>
+	                    <th>Nombre</th>
+	                    <th>Año Fundación</th>
+	                    <th>Ciudad</th>
+	                    <th>Acciones</th>
+	                </tr>
+	            </thead>
+	            <tbody>
+	                <tr th:if="${#lists.isEmpty(squadre)}">
+	                    <td colspan="4" style="text-align: center; color: #64748b;">No hay equipos registrados.</td>
+	                </tr>
+	                <tr th:each="s : ${squadre}">
+	                    <td th:text="${s.nome} + ' (ID: ' + ${s.id} + ')'">Nombre</td>
+	                    <td th:text="${s.annoDiFondazione}">2026</td>
+	                    <td th:text="${s.citta}">Roma</td>
+	                    <td>
+	                        <a th:href="@{'/admin/squadra/edit/' + ${s.id}}" class="btn-edit">Editar</a>
+	                        <a th:href="@{'/admin/squadra/delete/' + ${s.id}}" class="btn-delete" onclick="return confirm('¿Seguro que quieres borrar este equipo?');">Borrar</a>
+	                    </td>
+	                </tr>
+	            </tbody>
+	        </table>
+	    </div>
+		
+    <div class="menu-card">
+        <h2>Gestión de Jugadores</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dorsal</th>
+                    <th>Nombre</th>
+                    <th>Equipo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(giocatori)}">
+                    <td colspan="4" style="text-align: center; color: #64748b;">No hay jugadores registrados.</td>
+                </tr>
+                <tr th:each="g : ${giocatori}">
+                    <td th:text="${g.numeroMaglia}">10</td>
+                    <td th:text="${g.nome} + ' ' + ${g.cognome}">Nombre</td>
+                    <td th:text="${g.squadra != null ? g.squadra.nome : 'Sin equipo'}">Equipo</td>
+                    <td>
+						<a th:href="@{'/admin/giocatore/edit/' + ${g.id}}" class="btn-edit">Editar</a>
+						<a th:href="@{'/admin/giocatore/delete/' + ${g.id}}" class="btn-delete" onclick="return confirm('¿Seguro que quieres borrar este jugador?');">Borrar</a>
+                        
+                </tr>
+            </tbody>
+        </table>
+    </div>
+	<div class="menu-card">
+	        <h2>Gestión de Árbitros</h2>
+	        <table>
+	            <thead>
+	                <tr>
+	                    <th>Código</th>
+	                    <th>Nombre</th>
+	                    <th>Apellidos</th>
+	                    <th>Acciones</th>
+	                </tr>
+	            </thead>
+	            <tbody>
+	                <tr th:if="${#lists.isEmpty(arbitri)}">
+	                    <td colspan="4" style="text-align: center; color: #64748b;">No hay árbitros registrados.</td>
+	                </tr>
+	                <tr th:each="a : ${arbitri}">
+	                    <td th:text="${a.codiceArbitrale}">ARB-01</td>
+	                    <td th:text="${a.nome}">Nombre</td>
+	                    <td th:text="${a.cognome}">Apellido</td>
+	                    <td>
+	                        <a th:href="@{'/admin/arbitro/delete/' + ${a.id}}" class="btn-delete" onclick="return confirm('¿Seguro que quieres borrar este árbitro?');">Borrar</a>
+	                    </td>
+	                </tr>
+	            </tbody>
+	        </table>
+	    </div>
+		<div class="menu-card">
+		        <h2>Gestión de Partidos</h2>
+		        <table>
+		            <thead>
+		                <tr>
+		                    <th>Fecha</th>
+		                    <th>Torneo</th>
+		                    <th>Partido</th>
+		                    <th>Resultado</th>
+		                    <th>Acciones</th>
+		                </tr>
+		            </thead>
+		            <tbody>
+		                <tr th:if="${#lists.isEmpty(partite)}">
+		                    <td colspan="5" style="text-align: center; color: #64748b;">No hay partidos programados.</td>
+		                </tr>
+		                <tr th:each="p : ${partite}">
+		                    <td th:text="${#temporals.format(p.dataEOra, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+		                    <td th:text="${p.torneo.nome}">Torneo</td>
+		                    <td th:text="${p.squadraHome.nome + ' vs ' + p.squadraAway.nome}">Local vs Visitante</td>
+		                    <td>
+		                        <span th:if="${p.goalsHome != null}" th:text="${p.goalsHome + ' - ' + p.goalsAway}" style="font-weight: bold; font-size: 1.1rem;"></span>
+		                        <span th:if="${p.goalsHome == null}" style="color: #f59e0b; font-weight: 600;">Por jugar</span>
+		                    </td>
+							<td>
+								<a th:href="@{'/admin/partita/' + ${p.id} + '/acta'}" class="btn-action" style="background: #10b981; font-size: 0.85rem; padding: 6px 12px;">⚽ Acta / Goles</a>
+								<a th:href="@{'/admin/partita/delete/' + ${p.id}}" class="btn-action" style="background: #ef4444; font-size: 0.85rem; padding: 6px 12px; margin-left: 5px;" onclick="return confirm('¿Seguro que quieres borrar este partido entero?');">🗑️ Borrar</a>
+							</td>
+		                </tr>
+		            </tbody>
+		        </table>
+		    </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - Torneo Calcio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        h1 { color: #1e293b; margin-top: 0; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; color: #475569; font-weight: 600; font-size: 0.9rem; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'Inter'; }
+        button { width: 100%; padding: 12px; background: #10b981; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #059669; }
+        .alert-error { background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 10px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9rem;}
+        .link { color: #2563eb; text-decoration: none; font-size: 0.9rem; display: block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <h1>📝 Crear Cuenta</h1>
+        
+        <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+        
+        <form th:action="@{/registro}" method="post">
+            <div class="form-group">
+                <label>Nombre de Usuario</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" required minlength="4">
+            </div>
+            <button type="submit">Registrarse</button>
+        </form>
+        <a href="/login" class="link">Volver al Login</a>
+    </div>
+</body>
+</html>

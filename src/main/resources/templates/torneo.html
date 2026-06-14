@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalles del Torneo</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; color: #1e293b; margin: 0; padding: 40px; }
+        .container { max-width: 900px; margin: auto; }
+        .header { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; text-align: center;}
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; text-transform: uppercase; font-size: 0.85rem; color: #64748b; }
+        .btn-back { display: inline-block; margin-top: 20px; text-decoration: none; color: #3b82f6; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <span style="background: #10b981; color: white; padding: 5px 10px; border-radius: 5px; font-weight: bold;" th:text="${torneo.anno}">2026</span>
+        <h1 style="margin: 15px 0 5px 0;" th:text="${torneo.nome}">Campionato Primavera</h1>
+        <p style="color: #64748b; margin: 0;" th:text="${torneo.descrizione}">Fase de grupos inicial</p>
+    </div>
+
+    <h2 style="margin-bottom: 15px;">🗓️ Calendario de Partidos</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha y Hora</th>
+                <th>Encuentro</th>
+                <th>Resultado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${#lists.isEmpty(partite)}">
+                <td colspan="3" style="padding: 20px; color: #64748b;">Aún no hay partidos programados en este torneo.</td>
+            </tr>
+            <tr th:each="p : ${partite}">
+                <td th:text="${#temporals.format(p.dataEOra, 'dd/MM/yyyy HH:mm')}">20/05/2026 18:00</td>
+                <td style="font-weight: 600;">
+                    <span th:text="${p.squadraHome.nome}">Local</span> 
+                    <span style="color: #94a3b8; font-weight: 400; margin: 0 10px;">vs</span> 
+                    <span th:text="${p.squadraAway.nome}">Visitante</span>
+                </td>
+				<td>
+				  <div th:if="${p.goalsHome != null}" style="background: #e0f2fe; color: #0369a1; padding: 6px 15px; border-radius: 20px; display: inline-block; font-weight: bold; font-size: 1.1rem;">
+				            <span th:text="${(p.goalsHome == null ? '0' : p.goalsHome)} + ' - ' + ${(p.goalsAway == null ? '0' : p.goalsAway)}">2 - 1</span>
+				                 </div>
+				              <span th:if="${p.goalsHome == null}" style="background: #fef3c7; color: #d97706; padding: 5px 12px; border-radius: 20px; display: inline-block; font-size: 0.85rem; font-weight: 600;">
+				                   ⏳ Próximamente
+				            </span>
+				           <div style="margin-top: 10px;">
+						<a th:href="@{'/partita/' + ${p.id}}" style="font-size: 0.85rem; color: #3b82f6; text-decoration: none; font-weight: bold;">Ver detalles y comentarios &rarr;</a>
+				   </div>
+				</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="/" class="btn-back">&larr; Volver a la portada</a>
+</div>
+
+</body>
+</html>

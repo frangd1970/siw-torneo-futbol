@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${squadra.nome}">Detalles del Equipo</title>
+    <style>
+        body { font-family: sans-serif; padding: 40px; background: #f8fafc; color: #1e293b; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .player-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .dorsal { font-size: 1.5rem; font-weight: 800; color: #3b82f6; display: block; margin-bottom: 5px; }
+        .back-btn { text-decoration: none; color: #2563eb; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="javascript:history.back()" class="back-btn">&larr; Volver</a>
+        
+		<div>
+		        <h1 th:text="${squadra.nome}">Nombre del Equipo</h1>
+		    </div>
+			
+        <h3>Plantilla Oficial</h3>
+        
+        <p th:if="${#lists.isEmpty(squadra.giocatori)}" style="color: #64748b;">Este equipo aún no ha inscrito jugadores.</p>
+        
+        <div class="player-list">
+            <div th:each="g : ${squadra.giocatori}" class="player-card">
+                <span class="dorsal" th:text="${g.numeroMaglia}">10</span>
+                <span th:text="${g.nome} + ' ' + ${g.cognome}">Nombre Apellido</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

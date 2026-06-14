@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Acta del Partido</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; display: flex; flex-direction: column; align-items: center; padding: 40px; margin: 0; }
+        .score-board { background: #0f172a; color: white; padding: 20px 40px; border-radius: 12px; text-align: center; margin-bottom: 20px; width: 100%; max-width: 700px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .score-board h2 { margin: 0; font-size: 2rem; }
+        .score-board p { margin: 5px 0 0 0; color: #94a3b8; }
+        
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 700px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        
+        h3 { margin-top: 0; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600; color: #475569; }
+        select, input { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .btn-save { width: 100%; padding: 10px; background: #3b82f6; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-save:hover { background: #2563eb; }
+        
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+        li span.team { font-weight: bold; color: #3b82f6; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #64748b; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <div class="score-board">
+        <p th:text="${partita.torneo.nome} + ' - ' + ${#temporals.format(partita.dataEOra, 'dd/MM/yyyy HH:mm')}"></p>
+        <h2>
+            <span th:text="${partita.squadraHome.nome}">Local</span>
+            <span style="color: #3b82f6; margin: 0 15px;" th:text="${partita.goalsHome == null ? '0' : partita.goalsHome} + ' - ' + ${partita.goalsAway == null ? '0' : partita.goalsAway}">0 - 0</span>
+            <span th:text="${partita.squadraAway.nome}">Visitante</span>
+        </h2>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>⚽ Añadir Gol</h3>
+            <form th:action="@{'/admin/partita/' + ${partita.id} + '/gol'}" th:object="${nuevoGol}" method="post">
+                
+                <div class="form-group">
+                    <label>Goleador (Obligatorio)</label>
+                    <select name="marcatoreId" required>
+                        <optgroup th:label="${partita.squadraHome.nome}">
+                            <option th:each="g : ${partita.squadraHome.giocatori}" th:value="${g.id}" th:text="${g.numeroMaglia + ' - ' + g.nome + ' ' + g.cognome}"></option>
+                        </optgroup>
+                        <optgroup th:label="${partita.squadraAway.nome}">
+                            <option th:each="g : ${partita.squadraAway.giocatori}" th:value="${g.id}" th:text="${g.numeroMaglia + ' - ' + g.nome + ' ' + g.cognome}"></option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Asistencia (Opcional)</label>
+                    <select name="assistmanId">
+                        <option value="">-- Sin asistencia / Gol en solitario --</option>
+                        <optgroup th:label="${partita.squadraHome.nome}">
+                            <option th:each="g : ${partita.squadraHome.giocatori}" th:value="${g.id}" th:text="${g.numeroMaglia + ' - ' + g.nome + ' ' + g.cognome}"></option>
+                        </optgroup>
+                        <optgroup th:label="${partita.squadraAway.nome}">
+                            <option th:each="g : ${partita.squadraAway.giocatori}" th:value="${g.id}" th:text="${g.numeroMaglia + ' - ' + g.nome + ' ' + g.cognome}"></option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Gol</label>
+                    <select th:field="*{tipoGol}">
+                        <option value="Jugada">Jugada</option>
+                        <option value="Cabeza">Cabeza</option>
+                        <option value="Falta Directa">Falta Directa</option>
+                        <option value="Penalti">Penalti</option>
+                        <option value="Propia Puerta">Propia Puerta</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Minuto</label>
+                    <input type="number" th:field="*{minuto}" min="1" max="120" placeholder="Ej: 89" required>
+                </div>
+
+                <button type="submit" class="btn-save">Registrar Gol al Marcador</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>📝 Resumen de Goles</h3>
+            <p th:if="${#lists.isEmpty(partita.reti)}" style="color: #94a3b8; font-size: 0.9rem;">Aún no hay goles registrados.</p>
+            <ul>
+                <li th:each="gol : ${partita.reti}">
+                    <span class="team" th:text="${gol.squadra.nome}">Equipo</span> 
+                    - Min <span th:text="${gol.minuto}"></span>'<br>
+                    ⚽ <span th:text="${gol.marcatore.nome + ' ' + gol.marcatore.cognome}">Goleador</span> 
+                    <span style="color: #64748b; font-size: 0.8rem;" th:text="'(' + ${gol.tipoGol} + ')'"></span><br>
+                    <span th:if="${gol.assistman != null}" style="font-size: 0.85rem; color: #10b981;">
+                        👟 Asistencia de: <span th:text="${gol.assistman.nome + ' ' + gol.assistman.cognome}"></span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <a href="/admin/dashboard" class="back-link">&larr; Volver al panel de control</a>
+</body>
+</html>

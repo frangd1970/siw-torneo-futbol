@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Programar Partido - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; display: flex; justify-content: center; padding: 40px; }
+        .form-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h1 { color: #1e293b; font-size: 1.5rem; margin-bottom: 20px; text-align: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #475569; font-weight: 600; font-size: 0.9rem; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .btn-save { width: 100%; padding: 12px; background: #0f172a; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .btn-save:hover { background: #334155; }
+        .error-msg { background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <h1>🏟️ Programar Nuevo Partido</h1>
+        
+        <div th:if="${errorePartita}" class="error-msg" th:text="${errorePartita}"></div>
+        
+        <form th:action="@{/admin/partita}" th:object="${partita}" method="post">
+            
+            <div class="form-group">
+                <label>Torneo</label>
+                <select name="torneoId" required>
+                    <option th:each="t : ${tornei}" th:value="${t.id}" th:text="${t.nome}"></option>
+                </select>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Equipo Local (Casa)</label>
+                    <select name="squadraHomeId" required>
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Equipo Visitante (Fuera)</label>
+                    <select name="squadraAwayId" required>
+                        <option th:each="s : ${squadre}" th:value="${s.id}" th:text="${s.nome}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Árbitro</label>
+                    <select name="arbitroId" required>
+                        <option th:each="a : ${arbitri}" th:value="${a.id}" th:text="${a.nome} + ' ' + ${a.cognome}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha y Hora</label>
+                   <input type="datetime-local" th:field="*{dataEOra}" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-save">Guardar Partido</button>
+        </form>
+        
+        <a href="/admin/dashboard" style="display: block; text-align: center; margin-top: 15px; color: #64748b; text-decoration: none;">&larr; Volver al panel</a>
+    </div>
+</body>
+</html>

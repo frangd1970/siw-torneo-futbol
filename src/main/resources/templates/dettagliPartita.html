@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalles del Partido</title>
+    <style>
+        /* === ESTILOS GENERALES === */
+        body { font-family: sans-serif; background: #f4f7f6; color: #1e293b; padding: 40px; }
+        .container { max-width: 800px; margin: auto; }
+        .back-link { color: #64748b; text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        
+        /* === TARJETA MARCADOR === */
+        .score-card { background: #0f172a; color: white; padding: 30px; border-radius: 10px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .score-header { margin: 0; color: #94a3b8; }
+        .score-display { font-size: 2.5rem; margin: 10px 0; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .team-logo { width: 40px; height: 40px; object-fit: contain; }
+        .score-numbers { color: #3b82f6; margin: 0 10px; }
+        .goal-list { font-size: 0.9rem; color: #cbd5e1; margin-top: 15px; }
+
+        /* === SECCIONES COMUNES === */
+        .section-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        /* === SECCIÓN MVP === */
+        .mvp-section { background: #fffbeb; border: 1px solid #fde68a; }
+        .mvp-title { margin-top: 0; color: #d97706; }
+        .ranking-box { margin-bottom: 15px; padding: 15px; background: white; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .ranking-title { margin: 0 0 10px 0; font-size: 0.95rem; color: #92400e; }
+        .ranking-list { margin: 0; padding-left: 20px; color: #4b5563; font-size: 0.95rem; }
+        .vote-badge { background: #f59e0b; color: white; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 0.8rem; margin-left: 5px; }
+        .empty-msg { margin-bottom: 15px; font-size: 0.9rem; color: #b45309; }
+        .mvp-divider { border: 0; border-top: 1px dashed #fcd34d; margin: 15px 0; }
+        .vote-form { display: flex; gap: 10px; align-items: center; }
+        .form-select { padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; flex-grow: 1; }
+        .btn-vote { background: #f59e0b; color: white; padding: 10px 20px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        /* === SECCIÓN COMENTARIOS === */
+        .comment-form-box { background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .form-textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 10px; box-sizing: border-box; resize: vertical; }
+        .btn-comment { background: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .comment-box { border-bottom: 1px solid #e2e8f0; padding: 15px 0; }
+        .comment-box:last-child { border-bottom: none; }
+        .comment-author { font-weight: bold; color: #3b82f6; }
+        .comment-date { font-size: 0.8rem; color: #94a3b8; margin-left: 10px; }
+        .comment-text { margin: 10px 0 0 0; color: #334155; line-height: 1.5; }
+        .empty-comments { color: #94a3b8; text-align: center; }
+
+        /* === ALERTAS Y MENSAJES === */
+        .alert-login { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 15px; border-radius: 6px; margin-bottom: 20px; text-align: center; }
+        .alert-login a { color: #b91c1c; font-weight: bold; }
+        .success-msg { color: #10b981; font-weight: bold; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a th:href="@{'/torneo/' + ${partita.torneo.id}}" class="back-link">&larr; Volver al torneo</a>
+
+    <div class="score-card">
+        <p class="score-header" th:text="${partita.torneo.nome} + ' - ' + ${#temporals.format(partita.dataEOra, 'dd/MM/yyyy HH:mm')}">Torneo y Fecha</p>
+        
+        <h1 class="score-display">
+            <img th:if="${partita.squadraHome.logo != null}" th:src="@{'/uploads/' + ${partita.squadraHome.logo}}" class="team-logo" alt="Escudo Local">
+            <span th:text="${partita.squadraHome.nome}">Local</span>
+            
+            <span class="score-numbers" th:text="${(partita.goalsHome == null ? '0' : partita.goalsHome)} + ' - ' + ${(partita.goalsAway == null ? '0' : partita.goalsAway)}">0 - 0</span>
+            
+            <span th:text="${partita.squadraAway.nome}">Visitante</span>
+            <img th:if="${partita.squadraAway.logo != null}" th:src="@{'/uploads/' + ${partita.squadraAway.logo}}" class="team-logo" alt="Escudo Visitante">
+        </h1>
+        
+        <div class="goal-list" th:if="${!#lists.isEmpty(partita.reti)}">
+            ⚽ Goles: 
+            <span th:each="gol, iterStat : ${partita.reti}">
+                <span th:text="|${gol.marcatore.nome} ${gol.marcatore.cognome} (${gol.minuto}')|"></span><span th:if="${!iterStat.last}">, </span>
+            </span>
+        </div>
+    </div>
+
+    <div class="section-card mvp-section">
+        <h3 class="mvp-title">🏆 MVP del Partido</h3>
+
+        <div th:if="${!#lists.isEmpty(rankingMvp)}" class="ranking-box">
+            <h4 class="ranking-title">Clasificación actual:</h4>
+            <ul class="ranking-list">
+                <li th:each="fila : ${rankingMvp}" style="margin-bottom: 5px;">
+                    <strong th:text="${fila[0].nome + ' ' + fila[0].cognome}">Jugador</strong>: 
+                    <span th:text="${fila[1]}" class="vote-badge">0</span> votos
+                </li>
+            </ul>
+        </div>
+        <div th:if="${#lists.isEmpty(rankingMvp)}" class="empty-msg">
+            Aún no hay votos. ¡Sé el primero en votar!
+        </div>
+
+        <hr class="mvp-divider">
+
+        <div th:if="${#authentication == null or #authentication.principal == 'anonymousUser'}">
+            <p class="empty-msg">Debes <a href="/login" style="color: #b45309; font-weight: bold;">Iniciar Sesión</a> para votar al mejor jugador.</p>
+        </div>
+
+        <div th:if="${#authentication != null and yaVoto}">
+            <p class="success-msg">✅ ¡Ya has registrado tu voto de MVP para este partido!</p>
+        </div>
+
+        <div th:if="${#authentication != null and !yaVoto}">
+            <form th:action="@{'/partita/' + ${partita.id} + '/votar'}" method="post" class="vote-form">
+                <select name="giocatoreId" required class="form-select">
+                    <option value="">-- Selecciona el jugador --</option>
+                    <option th:each="g : ${todosLosJugadores}" 
+                            th:if="${g.squadra != null and (g.squadra.id == partita.squadraHome.id or g.squadra.id == partita.squadraAway.id)}"
+                            th:value="${g.id}" 
+                            th:text="${g.nome + ' ' + g.cognome + ' (' + g.squadra.nome + ')'}"></option>
+                </select>
+                <button type="submit" class="btn-vote">Votar MVP</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h2 style="margin-top: 0;">💬 Muro del Partido</h2>
+
+        <div th:if="${#authentication != null and #authentication.principal != 'anonymousUser'}" class="comment-form-box">
+            <h4 style="margin-top: 0;">Deja tu comentario</h4>
+            <form th:action="@{'/partita/' + ${partita.id} + '/commento'}" method="post">
+                <textarea name="testo" rows="3" placeholder="¿Qué te ha parecido el partido?..." required class="form-textarea"></textarea>
+                <button type="submit" class="btn-comment">Publicar comentario</button>
+            </form>
+        </div>
+
+        <div th:if="${#authentication == null or #authentication.principal == 'anonymousUser'}" class="alert-login">
+            Debes <a href="/login">Iniciar Sesión</a> para poder comentar.
+        </div>
+
+        <p th:if="${#lists.isEmpty(partita.commenti)}" class="empty-comments">Aún no hay comentarios. ¡Sé el primero!</p>
+        
+        <div class="comment-box" th:each="c : ${partita.commenti}">
+            <div>
+                <span class="comment-author" th:text="${c.autore.username}">Usuario</span>
+                <span class="comment-date" th:text="${#temporals.format(c.dataEOra, 'dd/MM/yyyy HH:mm')}">Fecha</span>
+            </div>
+            <p class="comment-text" th:text="${c.testo}">Texto del comentario</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
